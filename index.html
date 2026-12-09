@@ -888,7 +888,7 @@ function renderPick(){
   list.forEach(function(p){
     var have=sameEntry(p);
     box.append(h('button',{type:'button',onclick:function(){openGrams({product:p});}},
-      h('b',{text:p.name}),h('small',{text:per100(p)+' на 100 г'+(have?' · в дне уже '+f1(have.g)+' г':'')})));
+      h('b',{text:p.name}),h('small',{text:per100(p)+' на 100 г'+(have?' · в выбранном дне уже '+f1(have.g)+' г':'')})));
   });
 }
 function openPick(){
