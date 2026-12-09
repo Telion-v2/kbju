@@ -212,6 +212,7 @@ textarea.inp{font-size:16px;resize:vertical;min-height:88px}
   <div class="sheet-head"><h2 id="g-title" tabindex="-1">Сколько слопал</h2><button class="sq" type="button" data-close aria-label="Закрыть">×</button></div>
   <form class="sheet-body" id="g-form" novalidate>
     <div><p class="big-name" id="g-name"></p><p class="hint" id="g-per"></p></div>
+    <p class="hint" id="g-have" hidden></p>
     <div class="field">
       <label for="g-input">Слопал, г</label>
       <div class="grams"><input class="inp" id="g-input" type="text" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"><span>г</span></div>
@@ -885,13 +886,22 @@ function renderPick(){
   }
   empty.hidden=true;box.hidden=false;
   list.forEach(function(p){
+    var have=sameEntry(p);
     box.append(h('button',{type:'button',onclick:function(){openGrams({product:p});}},
-      h('b',{text:p.name}),h('small',{text:per100(p)+' на 100 г'})));
+      h('b',{text:p.name}),h('small',{text:per100(p)+' на 100 г'+(have?' · в дне уже '+f1(have.g)+' г':'')})));
   });
 }
 function openPick(){
   if(!canEdit()){toast('День ещё загружается, секунду.');return;}
   $('pick-search').value='';renderPick();openSheet('sheet-pick','pick-title');
+}
+
+/* one product = one row per day: a second helping is added to the row that is already there */
+function sameEntry(p){
+  var d=S.day;if(!d||!p)return null;
+  return d.entries.find(function(e){
+    return e.pid?e.pid===p.id:(e.name===p.name&&e.p===p.p&&e.f===p.f&&e.c===p.c&&e.k===p.k);
+  })||null;
 }
 
 /* grams: add to day or edit an entry */
@@ -914,7 +924,10 @@ function openGrams(o){
   $('g-title').textContent=edit?'Изменить порцию':'Сколько слопал';
   $('g-name').textContent=src.name;$('g-per').textContent='на 100 г: '+per100(src);
   $('g-input').value=edit?f1(src.g):'';
-  $('g-save').textContent=edit?'Сохранить':'Добавить в день';
+  var have=edit?null:sameEntry(src);
+  $('g-have').hidden=!have;
+  if(have)$('g-have').textContent='В этом дне уже есть '+f1(have.g)+' г. Новые граммы прибавятся к ним, второй строки не будет.';
+  $('g-save').textContent=edit?'Сохранить':have?'Прибавить к '+f1(have.g)+' г':'Добавить в день';
   $('g-del').hidden=!edit;
   updGrams();openSheet('sheet-grams','g-input');
   if(edit){try{$('g-input').select();}catch(e){}}
@@ -922,10 +935,18 @@ function openGrams(o){
 function saveGrams(){
   var g=num($('g-input').value),d=S.day,src=gramsSource();
   if(!src||!canEdit()||(!G.entryId&&!(g>0)))return;
+  var have=G.entryId?null:sameEntry(src);
   if(G.entryId)src.g=g;
+  else if(have)have.g=Math.round((have.g+g)*100)/100;
   else d.entries.push({id:rid(),pid:src.id,name:src.name,p:src.p,f:src.f,c:src.c,k:src.k,g:g});
   d.w.run();closeSheet();renderDay();
-  if(!G.entryId){var m=$('main');m.scrollTop=m.scrollHeight;}
+  if(have){
+    var hid=have.id,was=have.g-g;
+    toast(have.name+': '+f1(was)+' + '+f1(g)+' = '+f1(have.g)+' г','Отменить',function(){
+      var e=S.day===d&&canEdit()&&d.entries.find(function(x){return x.id===hid;});
+      if(e){e.g=Math.max(0,Math.round((e.g-g)*100)/100);d.w.run();renderDay();}
+    });
+  }else if(!G.entryId&&!SORT.key){var m=$('main');m.scrollTop=m.scrollHeight;}
 }
 function removeEntry(){
   var d=S.day,i=d.entries.findIndex(function(e){return e.id===G.entryId;});
