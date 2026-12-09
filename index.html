@@ -88,7 +88,8 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .by-name{justify-self:start;min-height:34px;padding:0 2px;text-align:left;white-space:nowrap}
 .by-name.on{color:var(--ink);font-weight:600}
 .dot{justify-self:stretch;height:36px;line-height:36px;text-align:right;color:var(--c);font-weight:600;font-size:14px;white-space:nowrap}
-.dot.on{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.dot.on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.dot .ar{display:inline-block;margin-right:3px;font-weight:400}
 .rows{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .row{width:100%;min-height:54px;padding:10px 12px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
 .row:first-child{border-top:0}
@@ -827,7 +828,7 @@ function renderSortHead(){
     var key=b.dataset.sort,on=SORT.key===key;
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
     if(key==='name')b.textContent='Слопал'+(on?(SORT.dir>0?' · А→Я':' · Я→А'):'');
-    else b.textContent=L[key]+(on?(SORT.dir<0?'↓':'↑'):'');
+    else b.replaceChildren(on?h('span',{class:'ar','aria-hidden':'true',text:SORT.dir<0?'↓':'↑'}):'',L[key]);   /* arrow sits to the left, so the letter never moves */
   });
 }
 function numCell(txt,extra){return h('span',{class:'n'+(extra||''),text:txt});}
