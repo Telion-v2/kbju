@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Слопал КБЖУ</title>
-<meta name="claude:search" content="Счётчик КБЖУ для телефона по логике таблицы: каталог продуктов с белками, жирами, углеводами и калориями на 100 г, запись съеденного в граммах и итог за день. Можно листать дни, задать цели на день, скопировать день таблицей и сохранить резервную копию. Продукты на каждый день сами попадают в новый день с граммами по умолчанию. Список съеденного сортируется по названию и по каждому из б, ж, у, к. Крупное табло итогов, светлая и тёмная тема. Дневник питания, калькулятор калорий, food tracker.">
+<meta name="claude:search" content="Счётчик КБЖУ для телефона по логике таблицы: каталог продуктов с белками, жирами, углеводами и калориями на 100 г, запись съеденного в граммах и итог за день. Можно листать дни, задать цели на день, скопировать день таблицей и сохранить резервную копию. Продукты на каждый день сами попадают в новый день с граммами по умолчанию. Список съеденного сортируется по названию и по каждому из б, ж, у, к. Продукт можно считать граммами, штуками или порциями. Крупное табло итогов, светлая и тёмная тема. Дневник питания, калькулятор калорий, food tracker.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Слопал">
@@ -171,7 +171,14 @@ button.row:active{background:var(--bg)}
 .four .inp{padding:12px 8px;text-align:center;font-variant-numeric:tabular-nums}
 .hint{margin:0;font-size:13px;color:var(--muted)}
 .big-name{margin:0;font-size:20px;font-weight:600;overflow-wrap:anywhere}
-.grams{display:flex;align-items:baseline;gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--line)}
+.seg button{display:grid;place-items:center;border:0;background:none;border-radius:9px;min-height:40px;padding:0 8px;font-size:15px;line-height:1;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.step{flex:none;display:grid;place-items:center;width:52px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:28px;line-height:1}
+.step:active{background:var(--bg)}
+.grams{display:flex;align-items:center;gap:8px}
+.grams.units .inp{text-align:center}
 .grams .inp{font:800 52px/1 var(--display);padding:10px 14px;font-variant-numeric:tabular-nums}
 .grams span{font:800 30px/1 var(--display);color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -213,14 +220,19 @@ textarea.inp{font-size:16px;resize:vertical;min-height:88px}
   <form class="sheet-body" id="g-form" novalidate>
     <div><p class="big-name" id="g-name"></p><p class="hint" id="g-per"></p></div>
     <p class="hint" id="g-have" hidden></p>
+    <div class="seg" id="g-units" role="group" aria-label="В чём считать" hidden></div>
     <div class="field">
-      <label for="g-input">Слопал, г</label>
-      <div class="grams"><input class="inp" id="g-input" type="text" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"><span>г</span></div>
+      <label for="g-input" id="g-label">Слопал, г</label>
+      <div class="grams" id="g-row">
+        <button class="step" id="g-minus" type="button" aria-label="Меньше" hidden>−</button>
+        <input class="inp" id="g-input" type="text" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done">
+        <span id="g-unit">г</span>
+        <button class="step" id="g-plus" type="button" aria-label="Больше" hidden>+</button>
+      </div>
+      <p class="hint" id="g-calc" hidden></p>
     </div>
-    <div class="chips" id="g-chips" aria-label="Быстрый выбор граммов">
-      <button type="button" data-g="50">50</button><button type="button" data-g="100">100</button><button type="button" data-g="150">150</button><button type="button" data-g="200">200</button><button type="button" data-g="250">250</button>
-    </div>
-    <div class="preview" aria-label="На эту порцию">
+    <div class="chips" id="g-chips" aria-label="Быстрый выбор"></div>
+    <div class="preview" aria-label="На это количество">
       <div class="p"><span>б</span><strong id="g-p">0</strong></div>
       <div class="f"><span>ж</span><strong id="g-f">0</strong></div>
       <div class="c"><span>у</span><strong id="g-c">0</strong></div>
@@ -245,9 +257,21 @@ textarea.inp{font-size:16px;resize:vertical;min-height:88px}
       </div>
     </div>
     <div class="block">
+      <h3>Штуки и порции</h3>
+      <div class="two">
+        <div class="field"><label for="p-pc">1 штука, г</label><input class="inp" id="p-pc" type="text" inputmode="decimal" placeholder="–" autocomplete="off"></div>
+        <div class="field"><label for="p-sv">1 порция, г</label><input class="inp" id="p-sv" type="text" inputmode="decimal" placeholder="–" autocomplete="off"></div>
+      </div>
+      <p class="hint">Необязательно. Заполни, если удобнее считать штуками или порциями: можно одно, оба или ничего.</p>
+    </div>
+    <div class="block">
       <label class="check" for="p-daily"><input type="checkbox" id="p-daily"><span>Ем каждый день</span></label>
-      <div class="field" id="p-dg-wrap" hidden><label for="p-dg">Сколько ставить в новый день, г</label><input class="inp" id="p-dg" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-      <p class="hint">Такой продукт сам появляется в новом дне. Если заранее не знаешь, сколько съешь, оставь 0 и впиши граммы потом.</p>
+      <div class="field" id="p-dg-wrap" hidden>
+        <label for="p-dg" id="p-dg-label">Сколько ставить в новый день, г</label>
+        <div class="seg" id="p-du" role="group" aria-label="В чём считать для нового дня" hidden></div>
+        <input class="inp" id="p-dg" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+      </div>
+      <p class="hint">Такой продукт сам появляется в новом дне. Если заранее не знаешь, сколько съешь, оставь 0 и впиши количество потом.</p>
     </div>
     <p class="hint">Десятичные можно через запятую или точку. Если оставить ккал пустыми, посчитаю сам: 4·б + 9·ж + 4·у.</p>
     <button class="primary" id="p-save" type="submit">Сохранить продукт</button>
@@ -338,10 +362,27 @@ var dateFmt=new Intl.DateTimeFormat('ru-RU',{weekday:'short',day:'numeric',month
 function fold(s){return String(s).toLowerCase().replace(/ё/g,'е');}
 function per100(o){return 'б '+f1(o.p)+' · ж '+f1(o.f)+' · у '+f1(o.c)+' · к '+f1(o.k);}
 
-function normEntry(e){e=e||{};return {id:String(e.id||rid()),pid:e.pid?String(e.pid):null,name:String(e.name||'Без названия').slice(0,120),p:num(e.p),f:num(e.f),c:num(e.c),k:num(e.k),g:num(e.g)};}
-function packEntry(e){var o={id:e.id,name:e.name,p:e.p,f:e.f,c:e.c,k:e.k,g:e.g};if(e.pid)o.pid=e.pid;return o;}
-function normProduct(id,d){d=d||{};return {id:String(id),name:String(d.name||'Без названия').slice(0,120),p:num(d.p),f:num(d.f),c:num(d.c),k:num(d.k),daily:!!d.daily,dg:d.daily?num(d.dg):0,t:+d.t||0};}
-function packProduct(p){var o={name:p.name,p:p.p,f:p.f,c:p.c,k:p.k};if(p.daily){o.daily=true;o.dg=+p.dg||0;}return o;}
+/* units: grams are always the stored truth; u and n only remember how the amount was typed */
+var UN={g:{s:'г',l:'г',step:0,chips:[50,100,150,200,250]},pc:{s:'шт',l:'шт',step:1,chips:[1,2,3,4,5]},sv:{s:'порц.',l:'порции',step:0.5,chips:[0.5,1,1.5,2,3]}};
+function r2(x){return Math.round(x*100)/100;}
+function f2(x){return String(r2(x)).replace('.',',');}
+function isUnit(u){return u==='pc'||u==='sv';}
+function amount(e){return e.u?f2(e.n)+' '+UN[e.u].s:f1(e.g)+' г';}
+function amountFull(e){return e.u?f2(e.n)+' '+UN[e.u].s+' · '+f1(e.g)+' г':f1(e.g)+' г';}
+function normEntry(e){e=e||{};var u=isUnit(e.u)?e.u:null;return {id:String(e.id||rid()),pid:e.pid?String(e.pid):null,name:String(e.name||'Без названия').slice(0,120),p:num(e.p),f:num(e.f),c:num(e.c),k:num(e.k),g:num(e.g),u:u,n:u?num(e.n):0};}
+function packEntry(e){var o={id:e.id,name:e.name,p:e.p,f:e.f,c:e.c,k:e.k,g:e.g};if(e.pid)o.pid=e.pid;if(e.u){o.u=e.u;o.n=+e.n||0;}return o;}
+function normProduct(id,d){
+  d=d||{};
+  var pc=num(d.pc),sv=num(d.sv),daily=!!d.daily,du=daily&&((d.du==='pc'&&pc>0)||(d.du==='sv'&&sv>0))?d.du:null;
+  return {id:String(id),name:String(d.name||'Без названия').slice(0,120),p:num(d.p),f:num(d.f),c:num(d.c),k:num(d.k),
+    pc:pc,sv:sv,daily:daily,dg:daily?num(d.dg):0,du:du,dn:du?num(d.dn):0,t:+d.t||0};
+}
+function packProduct(p){
+  var o={name:p.name,p:p.p,f:p.f,c:p.c,k:p.k};
+  if(p.pc>0)o.pc=p.pc;if(p.sv>0)o.sv=p.sv;
+  if(p.daily){o.daily=true;o.dg=+p.dg||0;if(p.du){o.du=p.du;o.dn=+p.dn||0;}}
+  return o;
+}
 function sortProducts(a){return a.sort(function(x,y){return x.name.localeCompare(y.name,'ru');});}
 function normGoals(g){if(!g||typeof g!=='object')return null;var o={},any=false;KEYS.forEach(function(k){var v=num(g[k]);if(v>0){o[k]=v;any=true;}});return any?o:null;}
 function totals(list){var t={p:0,f:0,c:0,k:0};list.forEach(function(e){var m=e.g/100;t.p+=e.p*m;t.f+=e.f*m;t.c+=e.c*m;t.k+=e.k*m;});return t;}
@@ -391,7 +432,10 @@ var ls={
   set:function(k,v){mem[k]=v;try{localStorage.setItem('kbju.'+k,JSON.stringify(v));}catch(e){}},
   del:function(k){delete mem[k];try{localStorage.removeItem('kbju.'+k);}catch(e){}}
 };
-function prodT(p){return {id:p.id,name:p.name,p:p.p,f:p.f,c:p.c,k:p.k,daily:!!p.daily,dg:p.daily?(+p.dg||0):0,t:+p.t||0};}
+function prodT(p){
+  var du=p.daily&&isUnit(p.du)?p.du:null;
+  return {id:p.id,name:p.name,p:p.p,f:p.f,c:p.c,k:p.k,pc:+p.pc||0,sv:+p.sv||0,daily:!!p.daily,dg:p.daily?(+p.dg||0):0,du:du,dn:du?(+p.dn||0):0,t:+p.t||0};
+}
 function readDay(date){
   var v=ls.get('day.'+date);
   if(Array.isArray(v))return {t:1,entries:v.map(normEntry)};
@@ -735,7 +779,10 @@ function planMissing(){
 function addPlan(){
   var d=S.day,miss=planMissing();
   if(!canEdit()||!miss.length)return 0;
-  miss.forEach(function(p){d.entries.push({id:rid(),pid:p.id,name:p.name,p:p.p,f:p.f,c:p.c,k:p.k,g:p.dg||0});});
+  miss.forEach(function(p){
+    var u=p.du&&p[p.du]>0?p.du:null;
+    d.entries.push({id:rid(),pid:p.id,name:p.name,p:p.p,f:p.f,c:p.c,k:p.k,g:u?r2(p.dn*p[u]):(p.dg||0),u:u,n:u?p.dn:0});
+  });
   d.w.run();renderDay();
   return miss.length;
 }
@@ -807,8 +854,8 @@ function renderDay(){
     empty.hidden=true;box.hidden=false;
     sortedEntries(d.entries).forEach(function(e){
       var m=e.g/100;
-      box.append(h('button',{class:'row'+(e.g>0?'':' zero'),type:'button','aria-label':e.name+', '+f1(e.g)+' г. Изменить порцию',onclick:function(){openGrams({entryId:e.id});}},
-        h('span',{class:'nm'},e.name,h('small',{text:f1(e.g)+' г'})),
+      box.append(h('button',{class:'row'+(e.g>0?'':' zero'),type:'button','aria-label':e.name+', '+amountFull(e)+'. Изменить количество',onclick:function(){openGrams({entryId:e.id});}},
+        h('span',{class:'nm'},e.name,h('small',{text:amountFull(e)})),
         numCell(f1(e.p*m)),numCell(f1(e.f*m)),numCell(f1(e.c*m)),numCell(f0(e.k*m),' kk')));
     });
     box.append(h('div',{class:'row total'},h('span',{class:'nm',text:'За день всего'}),
@@ -816,6 +863,13 @@ function renderDay(){
   }
   $('btn-clear').hidden=!d.entries.length;$('btn-copy').hidden=!d.entries.length;
   $('btn-plan').hidden=!(canEdit()&&planMissing().length);
+}
+function productBits(p){
+  var bits=[];
+  if(p.pc>0)bits.push('шт '+f1(p.pc)+' г');
+  if(p.sv>0)bits.push('порция '+f1(p.sv)+' г');
+  if(p.daily)bits.push('в новый день: '+(p.du&&p[p.du]>0?f2(p.dn)+' '+UN[p.du].s:f1(p.dg)+' г'));
+  return bits;
 }
 function renderProducts(){
   var box=$('prod-rows'),empty=$('prod-empty');
@@ -830,7 +884,7 @@ function renderProducts(){
   var daily=planList(),rest=S.products.filter(function(p){return !p.daily;});
   function row(p){
     box.append(h('button',{class:'row',type:'button','aria-label':p.name+'. Изменить продукт',onclick:function(){openProduct(p,false);}},
-      h('span',{class:'nm'},p.name,p.daily?h('small',{text:'в новый день: '+f1(p.dg)+' г'}):null),
+      h('span',{class:'nm'},p.name,productBits(p).length?h('small',{text:productBits(p).join(' · ')}):null),
       numCell(f1(p.p)),numCell(f1(p.f)),numCell(f1(p.c)),numCell(f1(p.k),' kk')));
   }
   if(daily.length){
@@ -888,7 +942,7 @@ function renderPick(){
   list.forEach(function(p){
     var have=sameEntry(p);
     box.append(h('button',{type:'button',onclick:function(){openGrams({product:p});}},
-      h('b',{text:p.name}),h('small',{text:per100(p)+' на 100 г'+(have?' · в выбранном дне уже '+f1(have.g)+' г':'')})));
+      h('b',{text:p.name}),h('small',{text:per100(p)+' на 100 г'+(have?' · в выбранном дне уже '+amount(have):'')})));
   });
 }
 function openPick(){
@@ -911,40 +965,88 @@ function gramsSource(){
   if(G.entryId)return S.day.entries.find(function(e){return e.id===G.entryId;})||null;
   return G.product;
 }
+var GW={g:1},GU='g',GG=0;   /* weights per unit, current unit, exact grams of what is typed */
+function unitWeights(product,entry){
+  var w={g:1};
+  if(product){if(product.pc>0)w.pc=product.pc;if(product.sv>0)w.sv=product.sv;}
+  if(entry&&entry.u&&entry.n>0&&entry.g>0)w[entry.u]=entry.g/entry.n;   /* keep the weight the entry was saved with */
+  return w;
+}
+function gramsNow(){return r2(GG);}
+function typed(){GG=num($('g-input').value)*GW[GU];updGrams();}
+function renderUnits(){
+  var keys=['g','pc','sv'].filter(function(k){return GW[k];}),box=$('g-units'),chips=$('g-chips');
+  box.hidden=keys.length<2;box.replaceChildren();
+  keys.forEach(function(k){box.append(h('button',{type:'button','data-u':k,'aria-pressed':String(k===GU),text:UN[k].l}));});
+  $('g-label').textContent='Слопал, '+(GU==='g'?'г':GU==='pc'?'шт':'порций');
+  $('g-unit').textContent=UN[GU].s;
+  $('g-minus').hidden=$('g-plus').hidden=GU==='g';
+  $('g-row').classList.toggle('units',GU!=='g');
+  chips.replaceChildren();
+  UN[GU].chips.forEach(function(v){chips.append(h('button',{type:'button','data-v':f2(v),text:f2(v)}));});
+}
+function setUnit(u){
+  if(!GW[u]||u===GU)return;
+  var raw=$('g-input').value.trim();
+  GU=u;
+  if(raw!=='')$('g-input').value=f2(GG/GW[u]);     /* same grams, shown in the new unit */
+  renderUnits();updGrams();
+}
+function stepUnit(dir){
+  var v=Math.max(0,r2(num($('g-input').value)+dir*UN[GU].step));
+  $('g-input').value=f2(v);typed();
+}
 function updGrams(){
-  var src=gramsSource(),g=num($('g-input').value),m=g/100;
-  if(!src)return;
+  var src=gramsSource();if(!src)return;
+  var n=num($('g-input').value),g=gramsNow(),m=g/100,calc=$('g-calc');
+  calc.hidden=GU==='g';
+  if(GU!=='g')calc.textContent=f2(n)+' '+UN[GU].s+' × '+f1(GW[GU])+' г = '+f1(g)+' г';
   $('g-p').textContent=f1(src.p*m);$('g-f').textContent=f1(src.f*m);$('g-c').textContent=f1(src.c*m);$('g-k').textContent=f0(src.k*m);
   $('g-save').disabled=!G.entryId&&!(g>0);
 }
 function openGrams(o){
   if(!canEdit()){toast('День ещё загружается, секунду.');return;}
   G=o;var src=gramsSource();if(!src)return;
-  var edit=!!o.entryId;
-  $('g-title').textContent=edit?'Изменить порцию':'Сколько слопал';
+  var edit=!!o.entryId,val='';
+  if(edit){
+    GW=unitWeights(src.pid?S.products.find(function(p){return p.id===src.pid;}):null,src);
+    var pref=GW.pc?'pc':GW.sv?'sv':'g';
+    GU=src.u&&GW[src.u]?src.u:src.g>0?'g':pref;
+    val=GU==='g'?(src.g>0?f1(src.g):''):src.u===GU&&src.n>0?f2(src.n):'';
+  }else{
+    GW=unitWeights(src,null);
+    GU=GW.pc?'pc':GW.sv?'sv':'g';
+    val=GU==='g'?'':'1';
+  }
+  $('g-title').textContent=edit?'Изменить количество':'Сколько слопал';
   $('g-name').textContent=src.name;$('g-per').textContent='на 100 г: '+per100(src);
-  $('g-input').value=edit?f1(src.g):'';
+  $('g-input').value=val;GG=edit?src.g:num(val)*GW[GU];
   var have=edit?null:sameEntry(src);
   $('g-have').hidden=!have;
-  if(have)$('g-have').textContent='В выбранном дне уже есть '+f1(have.g)+' г. Новые граммы прибавятся к ним.';
-  $('g-save').textContent=edit?'Сохранить':have?'Прибавить к '+f1(have.g)+' г':'Добавить в день';
+  if(have)$('g-have').textContent='В выбранном дне уже есть '+amountFull(have)+'. '+(have.u?'Новое количество прибавится к ним.':'Новые граммы прибавятся к ним.');
+  $('g-save').textContent=edit?'Сохранить':have?'Прибавить к '+amount(have):'Добавить в день';
   $('g-del').hidden=!edit;
-  updGrams();openSheet('sheet-grams','g-input');
-  if(edit){try{$('g-input').select();}catch(e){}}
+  renderUnits();updGrams();openSheet('sheet-grams',GU==='g'?'g-input':'g-title');
+  if(edit&&GU==='g'){try{$('g-input').select();}catch(e){}}
 }
 function saveGrams(){
-  var g=num($('g-input').value),d=S.day,src=gramsSource();
+  var n=num($('g-input').value),g=gramsNow(),d=S.day,src=gramsSource();
   if(!src||!canEdit()||(!G.entryId&&!(g>0)))return;
-  var have=G.entryId?null:sameEntry(src);
-  if(G.entryId)src.g=g;
-  else if(have)have.g=Math.round((have.g+g)*100)/100;
-  else d.entries.push({id:rid(),pid:src.id,name:src.name,p:src.p,f:src.f,c:src.c,k:src.k,g:g});
+  var u=GU==='g'?null:GU,have=G.entryId?null:sameEntry(src),prev=null;
+  if(G.entryId){src.g=g;src.u=u;src.n=u?n:0;}
+  else if(have){
+    prev={g:have.g,u:have.u,n:have.n};
+    if(u&&(have.u===u||!(have.g>0))){have.n=r2((have.u===u?have.n:0)+n);have.u=u;}   /* same unit: counts add up */
+    else{have.u=null;have.n=0;}                                                        /* mixed units: grams only */
+    have.g=r2(have.g+g);
+  }
+  else d.entries.push({id:rid(),pid:src.id,name:src.name,p:src.p,f:src.f,c:src.c,k:src.k,g:g,u:u,n:u?n:0});
   d.w.run();closeSheet();renderDay();
   if(have){
-    var hid=have.id,was=have.g-g;
-    toast(have.name+': '+f1(was)+' + '+f1(g)+' = '+f1(have.g)+' г','Отменить',function(){
+    var hid=have.id;
+    toast(have.name+': '+f1(prev.g)+' + '+f1(g)+' = '+f1(have.g)+' г','Отменить',function(){
       var e=S.day===d&&canEdit()&&d.entries.find(function(x){return x.id===hid;});
-      if(e){e.g=Math.max(0,Math.round((e.g-g)*100)/100);d.w.run();renderDay();}
+      if(e){e.g=prev.g;e.u=prev.u;e.n=prev.n;d.w.run();renderDay();}
     });
   }else if(!G.entryId&&!SORT.key){var m=$('main');m.scrollTop=m.scrollHeight;}
 }
@@ -962,6 +1064,21 @@ function removeEntry(){
 /* product form */
 var P=null;
 function autoK(){var v=Math.round(4*num($('p-p').value)+9*num($('p-f').value)+4*num($('p-c').value));$('p-k').placeholder=v>0?String(v):'0';return v;}
+var PU='g';
+function planWeights(){var w={g:1},a=num($('p-pc').value),b=num($('p-sv').value);if(a>0)w.pc=a;if(b>0)w.sv=b;return w;}
+function renderPlanUnits(){
+  var w=planWeights();if(!w[PU])PU='g';
+  var keys=['g','pc','sv'].filter(function(k){return w[k];}),box=$('p-du');
+  box.hidden=keys.length<2;box.replaceChildren();
+  keys.forEach(function(k){box.append(h('button',{type:'button','data-u':k,'aria-pressed':String(k===PU),text:UN[k].l}));});
+  $('p-dg-label').textContent='Сколько ставить в новый день, '+(PU==='g'?'г':PU==='pc'?'шт':'порций');
+}
+function setPlanUnit(u){
+  var w=planWeights();if(!w[u]||u===PU)return;
+  var raw=$('p-dg').value.trim(),g=num(raw)*w[PU];
+  PU=u;if(raw!=='')$('p-dg').value=f2(g/w[u]);
+  renderPlanUnits();
+}
 function openProduct(p,thenAdd){
   if(!S.prodReady||S.dead){toast('Продукты ещё загружаются, секунду.');return;}
   P={id:p?p.id:null,thenAdd:!!thenAdd};
@@ -969,7 +1086,11 @@ function openProduct(p,thenAdd){
   $('p-name').value=p?p.name:(thenAdd?$('pick-search').value.trim():'');
   $('p-name').classList.remove('bad');
   $('p-p').value=p?f1(p.p):'';$('p-f').value=p?f1(p.f):'';$('p-c').value=p?f1(p.c):'';$('p-k').value=p?f1(p.k):'';
-  $('p-daily').checked=!!(p&&p.daily);$('p-dg').value=p&&p.daily&&p.dg?f1(p.dg):'';$('p-dg-wrap').hidden=!$('p-daily').checked;
+  $('p-pc').value=p&&p.pc>0?f1(p.pc):'';$('p-sv').value=p&&p.sv>0?f1(p.sv):'';
+  PU=p&&p.daily&&p.du&&p[p.du]>0?p.du:'g';
+  $('p-daily').checked=!!(p&&p.daily);$('p-dg-wrap').hidden=!$('p-daily').checked;
+  $('p-dg').value=!(p&&p.daily)?'':PU==='g'?(p.dg?f1(p.dg):''):(p.dn?f2(p.dn):'');
+  renderPlanUnits();
   $('p-del').hidden=!p;resetConfirm($('p-del'),'Удалить продукт');
   autoK();openSheet('sheet-product',p?'p-title':'p-name');
 }
@@ -977,8 +1098,9 @@ function saveProduct(){
   var name=$('p-name').value.trim();
   if(!name){$('p-name').classList.add('bad');$('p-name').focus();toast('Впиши название продукта.');return;}
   var kRaw=$('p-k').value.trim(),auto=autoK();
+  var w=planWeights(),daily=$('p-daily').checked,du=daily&&PU!=='g'&&w[PU]?PU:null,dv=daily?num($('p-dg').value):0;
   var prod={id:P.id||rid(),name:name,p:num($('p-p').value),f:num($('p-f').value),c:num($('p-c').value),k:kRaw===''?auto:num(kRaw),
-    daily:$('p-daily').checked,dg:$('p-daily').checked?num($('p-dg').value):0,t:0};
+    pc:w.pc||0,sv:w.sv||0,daily:daily,dg:du?r2(dv*w[du]):dv,du:du,dn:du?dv:0,t:0};
   var i=S.products.findIndex(function(x){return x.id===prod.id;});
   if(i>=0)S.products[i]=prod;else S.products.push(prod);
   sortProducts(S.products);B.saveProduct(prod);
@@ -1145,8 +1267,13 @@ $('btn-clear').onclick=function(){
 };
 $('pick-search').addEventListener('input',renderPick);
 $('pick-new').onclick=function(){openProduct(null,true);};
-$('g-input').addEventListener('input',updGrams);
-$('g-chips').addEventListener('click',function(e){var b=e.target.closest('button[data-g]');if(!b)return;$('g-input').value=b.dataset.g;updGrams();});
+$('g-input').addEventListener('input',typed);
+$('g-chips').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;$('g-input').value=b.dataset.v;typed();});
+$('g-units').addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(b)setUnit(b.dataset.u);});
+$('g-minus').onclick=function(){stepUnit(-1);};
+$('g-plus').onclick=function(){stepUnit(1);};
+$('p-du').addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(b)setPlanUnit(b.dataset.u);});
+['p-pc','p-sv'].forEach(function(id){$(id).addEventListener('input',renderPlanUnits);});
 $('g-form').addEventListener('submit',function(e){e.preventDefault();saveGrams();});
 $('g-del').onclick=removeEntry;
 ['p-p','p-f','p-c'].forEach(function(id){$(id).addEventListener('input',autoK);});
