@@ -926,7 +926,7 @@ function openGrams(o){
   $('g-input').value=edit?f1(src.g):'';
   var have=edit?null:sameEntry(src);
   $('g-have').hidden=!have;
-  if(have)$('g-have').textContent='В выбранном дне уже есть '+f1(have.g)+' г. Новые граммы прибавятся к ним, второй строки не будет.';
+  if(have)$('g-have').textContent='В выбранном дне уже есть '+f1(have.g)+' г. Новые граммы прибавятся к ним.';
   $('g-save').textContent=edit?'Сохранить':have?'Прибавить к '+f1(have.g)+' г':'Добавить в день';
   $('g-del').hidden=!edit;
   updGrams();openSheet('sheet-grams','g-input');
