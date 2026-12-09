@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Слопал КБЖУ</title>
-<meta name="claude:search" content="Счётчик КБЖУ для телефона по логике таблицы: каталог продуктов с белками, жирами, углеводами и калориями на 100 г, запись съеденного в граммах и итог за день. Можно листать дни, задать цели на день, скопировать день таблицей и сохранить резервную копию. Продукты на каждый день сами попадают в новый день с граммами по умолчанию. Крупное табло итогов, светлая и тёмная тема. Дневник питания, калькулятор калорий, food tracker.">
+<meta name="claude:search" content="Счётчик КБЖУ для телефона по логике таблицы: каталог продуктов с белками, жирами, углеводами и калориями на 100 г, запись съеденного в граммах и итог за день. Можно листать дни, задать цели на день, скопировать день таблицей и сохранить резервную копию. Продукты на каждый день сами попадают в новый день с граммами по умолчанию. Список съеденного сортируется по названию и по каждому из б, ж, у, к. Крупное табло итогов, светлая и тёмная тема. Дневник питания, калькулятор калорий, food tracker.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Слопал">
@@ -84,6 +84,11 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .thead,.row{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px 42px 46px;column-gap:4px;align-items:center}
 .thead{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 13px 6px;font-size:13px;color:var(--muted)}
 .thead b{text-align:right;color:var(--c);font-weight:600}
+.sort{border:0;background:none;padding:0;font:inherit;color:inherit}
+.by-name{justify-self:start;min-height:34px;padding:0 2px;text-align:left;white-space:nowrap}
+.by-name.on{color:var(--ink);font-weight:600}
+.dot{justify-self:end;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font-weight:600;font-size:13px;line-height:1;display:grid;place-items:center;white-space:nowrap}
+.dot.on{background:var(--c);color:var(--surface)}
 .rows{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .row{width:100%;min-height:54px;padding:10px 12px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
 .row:first-child{border-top:0}
@@ -112,7 +117,13 @@ button.row:active{background:var(--bg)}
       <div class="cell k"><span class="lab"><b>к</b> ккал</span><span class="val" id="val-k">–</span><span class="goal" id="goal-k" hidden></span><span class="meter" id="bar-k" hidden><i></i></span></div>
     </div>
     <div>
-      <div class="thead" aria-hidden="true"><span>Слопал</span><b class="p">б</b><b class="f">ж</b><b class="c">у</b><b class="k">к</b></div>
+      <div class="thead" id="day-head">
+        <button class="sort by-name" type="button" data-sort="name" aria-pressed="false">Слопал</button>
+        <button class="sort dot p" type="button" data-sort="p" aria-pressed="false" aria-label="Сортировать по белкам">б</button>
+        <button class="sort dot f" type="button" data-sort="f" aria-pressed="false" aria-label="Сортировать по жирам">ж</button>
+        <button class="sort dot c" type="button" data-sort="c" aria-pressed="false" aria-label="Сортировать по углеводам">у</button>
+        <button class="sort dot k" type="button" data-sort="k" aria-pressed="false" aria-label="Сортировать по калориям">к</button>
+      </div>
       <div class="rows" id="day-rows" hidden></div>
       <p class="empty" id="day-empty">Загружаю день…</p>
     </div>
@@ -745,6 +756,32 @@ function renderMainBtn(){
   if(S.tab==='day'){b.textContent='＋ Добавить, что слопал';b.disabled=!canEdit();}
   else{b.textContent='＋ Новый продукт';b.disabled=!S.prodReady||S.dead;}
 }
+/* sorting of the eaten list: a view only, the saved order stays as entered */
+var SORT=(function(){var v=ls.get('sort');return v&&/^(name|p|f|c|k)$/.test(v.key)?{key:v.key,dir:v.dir===1?1:-1}:{key:null,dir:0};})();
+function sortedEntries(list){
+  if(!SORT.key)return list;
+  var k=SORT.key,dir=SORT.dir;
+  return list.slice().sort(function(x,y){
+    return (k==='name'?x.name.localeCompare(y.name,'ru'):x[k]*x.g-y[k]*y.g)*dir;
+  });
+}
+function setSort(key){
+  var first=key==='name'?1:-1;            /* name: А→Я first; macros: biggest first */
+  if(SORT.key!==key)SORT={key:key,dir:first};
+  else if(SORT.dir===first)SORT={key:key,dir:-first};
+  else SORT={key:null,dir:0};
+  if(SORT.key)ls.set('sort',SORT);else ls.del('sort');
+  renderDay();
+}
+function renderSortHead(){
+  var L={p:'б',f:'ж',c:'у',k:'к'};
+  $('day-head').querySelectorAll('[data-sort]').forEach(function(b){
+    var key=b.dataset.sort,on=SORT.key===key;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+    if(key==='name')b.textContent='Слопал'+(on?(SORT.dir>0?' · А→Я':' · Я→А'):'');
+    else b.textContent=L[key]+(on?(SORT.dir<0?'↓':'↑'):'');
+  });
+}
 function numCell(txt,extra){return h('span',{class:'n'+(extra||''),text:txt});}
 function renderDay(){
   var d=S.day;if(!d)return;
@@ -752,6 +789,7 @@ function renderDay(){
   $('date-label').textContent=dateFmt.format(parseIso(d.date));
   $('date-input').value=d.date;
   $('date-sub').textContent=d.date===today?'сегодня':d.date===shift(today,-1)?'вчера':d.date===shift(today,1)?'завтра':'нажми, чтобы выбрать день';
+  renderSortHead();
   var t=totals(d.entries),shown=d.ready||d.entries.length>0;
   KEYS.forEach(function(k){
     $('val-'+k).textContent=shown?f0(t[k]):'–';
@@ -766,7 +804,7 @@ function renderDay(){
     empty.textContent=S.dead?'День не загрузился.':!d.ready?'Загружаю день…':(planList().length?'За этот день пока пусто. Добавь продукт кнопкой внизу или заполни день по плану.':'За этот день пока пусто. Нажми «Добавить» внизу и выбери продукт.');
   }else{
     empty.hidden=true;box.hidden=false;
-    d.entries.forEach(function(e){
+    sortedEntries(d.entries).forEach(function(e){
       var m=e.g/100;
       box.append(h('button',{class:'row'+(e.g>0?'':' zero'),type:'button','aria-label':e.name+', '+f1(e.g)+' г. Изменить порцию',onclick:function(){openGrams({entryId:e.id});}},
         h('span',{class:'nm'},e.name,h('small',{text:f1(e.g)+' г'})),
@@ -1072,6 +1110,7 @@ $('tab-day').onclick=function(){go('day');};
 $('tab-products').onclick=function(){go('products');};
 window.addEventListener('hashchange',function(){var t=location.hash.slice(1);if(t==='day'||t==='products')setTab(t);});
 $('btn-main').onclick=function(){if(S.tab==='day')openPick();else openProduct(null,false);};
+$('day-head').addEventListener('click',function(e){var b=e.target.closest('[data-sort]');if(b)setSort(b.dataset.sort);});
 $('btn-plan').onclick=function(){var n=addPlan();if(n)toast('Добавил по плану: '+n+'.');};
 $('p-daily').addEventListener('change',function(){$('p-dg-wrap').hidden=!this.checked;});
 $('btn-goals').onclick=function(){if(!B||S.dead){toast('Ещё загружается, секунду.');return;}openGoals();};
