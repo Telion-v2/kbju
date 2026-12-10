@@ -40,14 +40,15 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 <style>
 .top{padding:10px 16px 10px;display:flex;flex-direction:column;gap:10px}
 .datebar{display:flex;align-items:center;gap:8px}
-.sq{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:22px;line-height:1;display:grid;place-items:center}
-.datepick{position:relative;flex:1;min-width:0;text-align:center;border-radius:12px}
+.sq{flex:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:22px;line-height:1;display:grid;place-items:center}
+.datepick{position:relative;flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:12px}
 .datepick:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .datepick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0}
 #date-label{display:block;font:800 30px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
 #date-sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--line)}
-.tabs button{border:0;background:none;border-radius:9px;min-height:36px;font-size:15px;color:var(--muted)}
+.tabs button{position:relative;border:0;background:none;border-radius:9px;min-height:36px;font-size:15px;color:var(--muted)}
+.tabs button::after,.seg button::after,.chips button::after,.ghost::after{content:"";position:absolute;left:0;right:0;top:50%;height:48px;transform:translateY(-50%)}   /* invisible hit area, 48 px tall */
 .tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600}
 #note{margin:0 16px 8px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);font-size:13px;color:var(--muted)}
 </style>
@@ -81,13 +82,14 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .goal.over{color:var(--ink);font-weight:600}
 .meter{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--c);border-radius:2px;transition:width .25s ease}
-.thead,.row{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px 42px 46px;column-gap:4px;align-items:center}
+.thead,.row{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px 48px;column-gap:4px;align-items:center}
+#day-head{padding-top:0;padding-bottom:0}
 .thead{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 13px 6px;font-size:13px;color:var(--muted)}
 .thead b{text-align:right;color:var(--c);font-weight:600}
 .sort{border:0;background:none;padding:0;font:inherit;color:inherit}
-.by-name{justify-self:start;min-height:34px;padding:0 2px;text-align:left;white-space:nowrap}
+.by-name{justify-self:start;min-height:48px;padding:0 2px;text-align:left;white-space:nowrap}
 .by-name.on{color:var(--ink);font-weight:600}
-.dot{justify-self:stretch;height:36px;line-height:36px;text-align:right;color:var(--c);font-weight:600;font-size:14px;white-space:nowrap}
+.dot{justify-self:stretch;height:48px;line-height:48px;margin:0 -2px;padding:0 2px;text-align:right;color:var(--c);font-weight:600;font-size:14px;white-space:nowrap}
 .dot.on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .dot .ar{display:inline-block;margin-right:3px;font-weight:400}
 .rows{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -106,7 +108,7 @@ button.row:active{background:var(--bg)}
 .grp:first-child{border-top:0}
 .empty{margin:0;padding:22px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
-.ghost{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.ghost{position:relative;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px}
 .ghost.danger{color:var(--ck)}
 </style>
 <main id="main">
@@ -173,7 +175,7 @@ button.row:active{background:var(--bg)}
 .hint{margin:0;font-size:13px;color:var(--muted)}
 .big-name{margin:0;font-size:20px;font-weight:600;overflow-wrap:anywhere}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--line)}
-.seg button{display:grid;place-items:center;border:0;background:none;border-radius:9px;min-height:40px;padding:0 8px;font-size:15px;line-height:1;color:var(--muted)}
+.seg button{position:relative;display:grid;place-items:center;border:0;background:none;border-radius:9px;min-height:40px;padding:0 8px;font-size:15px;line-height:1;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .step{flex:none;display:grid;place-items:center;width:52px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:28px;line-height:1}
@@ -183,7 +185,7 @@ button.row:active{background:var(--bg)}
 .grams .inp{font:800 52px/1 var(--display);padding:10px 14px;font-variant-numeric:tabular-nums}
 .grams span{font:800 30px/1 var(--display);color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-width:56px;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-variant-numeric:tabular-nums}
+.chips button{position:relative;min-width:56px;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-variant-numeric:tabular-nums}
 .preview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
 .preview div{padding:8px;border-left:1px solid var(--line);border-top:3px solid var(--c);display:flex;flex-direction:column;min-width:0}
 .preview div:first-child{border-left:0}
@@ -196,14 +198,14 @@ button.row:active{background:var(--bg)}
 .pick b{font-weight:500;overflow-wrap:anywhere}
 .pick small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .block{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
-.check{display:flex;align-items:center;gap:10px;font-weight:500;min-height:32px}
+.check{display:flex;align-items:center;gap:10px;font-weight:500;min-height:48px}
 .check input{width:22px;height:22px;margin:0;accent-color:var(--ink)}
 .block h3{margin:0;font-size:17px;font-weight:600}
 .block .inp{background:var(--bg)}
 textarea.inp{font-size:16px;resize:vertical;min-height:88px}
 .toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .toast span{flex:1;min-width:0}
-.toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:4px}
+.toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;min-height:48px;min-width:48px;padding:0 8px;margin:-10px -6px -10px 0}
 </style>
 
 <section class="sheet" id="sheet-pick" role="dialog" aria-modal="true" aria-labelledby="pick-title" hidden>
@@ -915,15 +917,43 @@ function go(tab){if(location.hash.slice(1)!==tab){try{location.hash=tab;}catch(e
 
 /* ---------- sheets ---------- */
 var openId=null;
+/* The open sheet owns one history entry, so the system «back» gesture or button closes it instead of leaving the app. */
+var NAV={on:false,pending:false,reopen:false};
+function navOpen(){
+  if(!NAV.on)return;
+  try{
+    if(NAV.pending){NAV.reopen=true;return;}                 /* our own back() is still on its way */
+    if(!(history.state&&history.state.kbjuSheet))history.pushState({kbjuSheet:true},'');
+  }catch(e){}
+}
+function navClose(){
+  if(!NAV.on)return;
+  NAV.reopen=false;
+  try{if(!NAV.pending&&history.state&&history.state.kbjuSheet){NAV.pending=true;history.back();}}catch(e){}
+}
+function navStart(){
+  NAV.on=STANDALONE&&!!(window.history&&history.pushState);
+  if(!NAV.on)return;
+  try{if(history.state&&history.state.kbjuSheet)history.replaceState(null,'');}catch(e){}   /* left over from a reload */
+  window.addEventListener('popstate',function(){
+    if(NAV.pending){
+      NAV.pending=false;
+      if(NAV.reopen){NAV.reopen=false;if(openId){try{history.pushState({kbjuSheet:true},'');}catch(e){}}}
+      return;
+    }
+    if(openId)closeSheet(true);
+  });
+}
 function openSheet(id,focusId){
   if(openId)$(openId).hidden=true;
-  openId=id;$(id).hidden=false;hideToast();
+  openId=id;$(id).hidden=false;hideToast();navOpen();
   ['top','main','bottom'].forEach(function(x){$(x).inert=true;});
   var f=$(focusId);if(f){try{f.focus({preventScroll:false});}catch(e){}}
 }
-function closeSheet(){
+function closeSheet(fromBack){
   if(!openId)return;
   $(openId).hidden=true;openId=null;
+  if(fromBack!==true)navClose();
   ['top','main','bottom'].forEach(function(x){$(x).inert=false;});
   $('btn-main').focus({preventScroll:true});
 }
@@ -1252,7 +1282,7 @@ $('date-input').addEventListener('change',function(){if(ISO_RE.test(this.value)&
 $('date-input').addEventListener('click',function(){try{this.showPicker();}catch(e){}});
 $('tab-day').onclick=function(){go('day');};
 $('tab-products').onclick=function(){go('products');};
-window.addEventListener('hashchange',function(){var t=location.hash.slice(1);if(t==='day'||t==='products')setTab(t);});
+window.addEventListener('hashchange',function(){setTab(location.hash.slice(1)==='products'?'products':'day');});
 $('btn-main').onclick=function(){if(S.tab==='day')openPick();else openProduct(null,false);};
 $('day-head').addEventListener('click',function(e){var b=e.target.closest('[data-sort]');if(b)setSort(b.dataset.sort);});
 $('btn-plan').onclick=function(){var n=addPlan();if(n)toast('Добавил по плану: '+n+'.');};
@@ -1282,7 +1312,7 @@ $('p-name').addEventListener('input',function(){this.classList.remove('bad');});
 $('p-form').addEventListener('submit',function(e){e.preventDefault();saveProduct();});
 $('p-del').onclick=function(){confirmTap(this,'Удалить продукт',deleteProduct);};
 $('goals-form').addEventListener('submit',function(e){e.preventDefault();saveGoals();});
-document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=closeSheet;});
+document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){closeSheet();};});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openId)closeSheet();});
 
 /* ---------- boot ---------- */
@@ -1309,6 +1339,7 @@ async function boot(){
 function start(saved){
   var date=saved&&ISO_RE.test(saved.date||'')?saved.date:iso(new Date());
   S.day=blankDay(date);
+  navStart();
   var t=(saved&&saved.tab)||location.hash.slice(1);
   setTab(t==='products'?'products':'day');
   renderAll();boot();
